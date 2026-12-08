@@ -27,6 +27,24 @@ class TextCaptchaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(answer('欢迎使用 2024-11 月会员'), '')
         self.assertEqual(answer(''), '')
 
+    def test_math_image_recognition_cross_check(self):
+        parse = self.b['_parse_math_recognition']
+        self.assertEqual(parse('8+5=13'), ('13', '8+5'))
+        self.assertEqual(parse('8+5=14'), ('13', '8+5'))   # AI 算错时本地重算纠正
+        self.assertEqual(parse('8+5＝１３'), ('13', '8+5'))
+        self.assertEqual(parse('13'), ('13', '13'))
+        self.assertEqual(parse('8*7'), ('56', '8*7'))
+        self.assertEqual(parse(''), ('', ''))
+
+    def test_answer_button_tolerant_match(self):
+        match = self.b['_match_answer_button']
+        self.assertEqual(match('13', ['13', '18']), '13')
+        self.assertEqual(match('13', ['13 分', '18']), '13 分')
+        self.assertEqual(match('13', ['１３', '18']), '１３')
+        self.assertEqual(match('13.0', ['13', '18']), '13')
+        self.assertEqual(match('13', ['12', '18']), '')
+        self.assertEqual(match('', ['13']), '')
+
     def test_prompt_detection(self):
         prompt = self.b['_text_captcha_prompt']
         self.assertTrue(prompt('请计算：9 × 7 = ?\n直接回复数字答案即可完成签到（2分钟内有效）'))
